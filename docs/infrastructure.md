@@ -34,7 +34,22 @@ OPNsense provides routed VLAN gateways and firewall enforcement. The Cisco switc
 | pve1 | Proxmox VE hypervisor | `192.168.99.2` | Hosts Kali and OpenVAS workloads |
 | pve2 | Proxmox VE hypervisor | `192.168.99.50` | Hosts ELK, Vault, DC01, and ZMH-WS1 workloads |
 
-Exact CPU/RAM/storage component inventories change as the lab is upgraded, so this documentation focuses on the stable architectural roles rather than freezing temporary hardware specifications into the security design.
+## pve2 Hardware
+
+pve2 was upgraded in August 2026 to increase VM capacity while keeping the existing single-socket platform and Proxmox installation intact.
+
+| Component | Current Configuration |
+|---|---|
+| Motherboard | SHANGZHAOYUAN X99 B9, Intel C612 / LGA2011-3 |
+| CPU | Intel Xeon E5-2699 v4, 22 cores / 44 threads, 2.20 GHz base, up to 3.60 GHz turbo |
+| Memory | 64 GB DDR4 ECC RDIMM |
+| Add-in network | Intel 82576 dual-port Gigabit Ethernet PCIe adapter |
+| Onboard network | Realtek RTL8111/8168/8211/8411 Gigabit Ethernet |
+| Virtualization | Intel VT-x exposed to Proxmox/KVM |
+
+Post-upgrade validation confirmed all 44 logical CPUs online, a single NUMA node, 55 MB of L3 cache, approximately 62 GiB of usable host memory, and both ports of the Intel 82576 adapter enumerated by Linux. CPU package temperature was approximately 34°C at idle after the cooler replacement.
+
+The additional CPU and memory capacity provides more headroom for ELK indexing, Windows domain workloads, vulnerability scanning, and future VMs without requiring aggressive vCPU overcommitment. The dual-port Intel NIC also provides additional physical interfaces for future management, trunking, or dedicated network paths.
 
 ## Proxmox Cluster
 
@@ -97,11 +112,9 @@ The recovery process reinforced several infrastructure lessons:
 
 As physical hardware changes, this page can be expanded with stable information such as:
 
-- chassis/server models,
-- CPU and memory configurations,
-- NIC models and interface assignments,
 - storage pools and backup destinations,
 - UPS/power design,
-- physical rack/cabling layout.
+- physical rack/cabling layout,
+- final interface assignments for the added Intel NIC.
 
-Those details will be added when they represent the current long-term build rather than temporary upgrade plans.
+Those details will be added as they become stable parts of the long-term build.
