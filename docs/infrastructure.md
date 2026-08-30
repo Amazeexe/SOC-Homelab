@@ -47,8 +47,6 @@ pve2 was upgraded in August 2026 to increase VM capacity while keeping the exist
 | Onboard network | Realtek RTL8111/8168/8211/8411 Gigabit Ethernet |
 | Virtualization | Intel VT-x exposed to Proxmox/KVM |
 
-Post-upgrade validation confirmed all 44 logical CPUs online, a single NUMA node, 55 MB of L3 cache, approximately 62 GiB of usable host memory, and both ports of the Intel 82576 adapter enumerated by Linux. CPU package temperature was approximately 34°C at idle after the cooler replacement.
-
 The additional CPU and memory capacity provides more headroom for ELK indexing, Windows domain workloads, vulnerability scanning, and future VMs without requiring aggressive vCPU overcommitment. The dual-port Intel NIC also provides additional physical interfaces for future management, trunking, or dedicated network paths.
 
 ## Proxmox Cluster
