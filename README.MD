@@ -1,10 +1,10 @@
 # SOC Homelab — Detection Engineering, Segmentation & Purple-Team Validation
 
-A security-focused homelab built to practice **network segmentation, SIEM engineering, endpoint telemetry, PKI, vulnerability management, Active Directory, and purple-team validation** in an environment designed to behave more like a small enterprise than a collection of isolated VMs.
+A security-focused homelab built to practice network segmentation, SIEM engineering, endpoint telemetry, PKI, vulnerability management, Active Directory, and purple-team validation in an environment designed to behave more like a small enterprise than a collection of isolated VMs.
 
 The lab combines a bare-metal OPNsense firewall, Cisco switching, a two-node Proxmox cluster, Elastic Stack, Suricata, HashiCorp Vault, Greenbone/OpenVAS, Windows Active Directory, Elastic Defend, Sysmon, and a Kali Linux validation host.
 
-> **Portfolio focus:** defensive engineering, telemetry pipelines, firewall policy design, detection validation, alert tuning, endpoint visibility, PKI, and vulnerability management.
+> Portfolio focus: defensive engineering, telemetry pipelines, firewall policy design, detection validation, alert tuning, endpoint visibility, PKI, and vulnerability management.
 
 ## Architecture at a Glance
 
@@ -28,15 +28,15 @@ The lab combines a bare-metal OPNsense firewall, Cisco switching, a two-node Pro
 
 ## What This Project Demonstrates
 
-- **Eight segmented VLANs** with explicit service exceptions, `Protected_Networks` controls, and default-deny behavior.
-- **End-to-end security telemetry** from OPNsense Filebeat through Logstash to Elasticsearch over verified TLS.
-- **Elastic Defend and Sysmon** deployed to scoped Windows systems through Active Directory Group Policy.
-- **Elastic platform operations** including a staged `8.19.11 → 8.19.20 → 9.5.1` upgrade, pre/post snapshots, shard-recovery validation, custom 30/90-day ILM retention, and safe historical cleanup.
-- **Closed-loop detection validation** using controlled Kali and internal-host activity with confirmation in Elastic Security.
-- **MITRE ATT&CK-mapped detections**, including Nmap service discovery, internal TCP SYN reconnaissance, and SSH password guessing.
-- **Internal PKI** using a Vault root/intermediate hierarchy and service certificates.
-- **Credentialed vulnerability management** with Greenbone/OpenVAS.
-- **Failure and tuning narratives** covering IDS false positives, certificate-chain failures, firewall-discovered application behavior, and a Proxmox storage rebuild.
+- Eight segmented VLANs with explicit service exceptions, `Protected_Networks` controls, and default-deny behavior.
+- End-to-end security telemetry from OPNsense Filebeat through Logstash to Elasticsearch over verified TLS.
+- Elastic Defend and Sysmon deployed to scoped Windows systems through Active Directory Group Policy.
+- Elastic platform operations including a staged `8.19.11 → 8.19.20 → 9.5.1` upgrade, pre/post snapshots, shard-recovery validation, custom 30/90-day ILM retention, and safe historical cleanup.
+- Closed-loop detection validation using controlled Kali and internal-host activity with confirmation in Elastic Security.
+- MITRE ATT&CK-mapped detections, including Nmap service discovery, internal TCP SYN reconnaissance, and SSH password guessing.
+- Internal PKI using a Vault root/intermediate hierarchy and service certificates.
+- Credentialed vulnerability management with Greenbone/OpenVAS.
+- Failure and tuning narratives covering IDS false positives, certificate-chain failures, firewall-discovered application behavior, and a Proxmox storage rebuild.
 
 ## Elastic Defend Endpoint Visibility
 
@@ -66,7 +66,7 @@ The root README is intentionally kept skimmable. Detailed implementation notes, 
 
 Sanitized reference copies of active security configuration are published in [`configs/`](configs/README.md). Secrets, passwords, private keys, Vault material, and service tokens are excluded.
 
-**Direct links:** [Filebeat](configs/sanitized/filebeat-opnsense.yml) · [Logstash](configs/sanitized/logstash-opnsense.conf) · [Elasticsearch](configs/sanitized/elasticsearch.yml) · [Kibana](configs/sanitized/kibana.yml) · [Suricata rules](configs/sanitized/suricata-local.rules) · [Suricata ECS template](configs/sanitized/suricata-alerts-ecs-template.json)
+Direct links: [Filebeat](configs/sanitized/filebeat-opnsense.yml) · [Logstash](configs/sanitized/logstash-opnsense.conf) · [Elasticsearch](configs/sanitized/elasticsearch.yml) · [Kibana](configs/sanitized/kibana.yml) · [Suricata rules](configs/sanitized/suricata-local.rules) · [Suricata ECS template](configs/sanitized/suricata-alerts-ecs-template.json)
 
 ## Technology Stack
 
@@ -85,6 +85,6 @@ Sanitized reference copies of active security configuration are published in [`c
 
 ## Project Status
 
-The lab is operational and continues to evolve around **detection quality, telemetry enrichment, segmentation validation, endpoint visibility, infrastructure resilience, and purple-team exercises** rather than adding services for their own sake.
+The lab is operational and continues to evolve around detection quality, telemetry enrichment, segmentation validation, endpoint visibility, infrastructure resilience, and purple-team exercises rather than adding services for their own sake.
 
-Future work will continue to add validated endpoint detections, expand ECS normalization, document hardware/storage changes, improve certificate lifecycle automation, and deepen vulnerability-remediation workflows.
+Future work will continue to add validated endpoint detections, expand ECS normalization, track infrastructure changes, improve certificate lifecycle automation, and deepen vulnerability-remediation workflows.
