@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+
+# Private identity records and runtime state
+users_snapshot.json
+identity_events.jsonl
+
+# Elasticsearch credentials
+zmh-identity-api-key.json

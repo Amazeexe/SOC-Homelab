@@ -80,7 +80,7 @@ Elastic Agent / Fleet
 Elasticsearch
 ```
 
-The existing topology image predates the November/December additions. OPNsense NetFlow v9 now feeds Logstash on UDP/2055; the cloud identity monitor separately queries Microsoft Graph, and Nginx provides the Kibana HTTPS entry point. WireGuard provides remote access. See [NetFlow](netflow.md), [Cloud Identity Monitoring](cloud-identity-monitoring.md), and [PKI](pki.md).
+The existing topology image predates the November/December additions. OPNsense NetFlow v9 now feeds Logstash on UDP/2055; the cloud identity monitor queries Microsoft Graph and forwards JSONL identity changes directly to Elasticsearch over verified HTTPS, and Nginx provides the Kibana HTTPS entry point. WireGuard provides remote access. See [NetFlow](netflow.md), [Cloud Identity Monitoring](cloud-identity-monitoring.md), and [PKI](pki.md).
 
 Network prevention, IDS visibility, endpoint telemetry, authentication data, and detection alerts are intentionally brought together in Elastic so that one controlled action can be followed across multiple layers.
 

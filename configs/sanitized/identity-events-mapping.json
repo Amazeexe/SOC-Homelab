@@ -1,0 +1,24 @@
+{
+  "mappings": {
+    "properties": {
+      "@timestamp": {
+        "type": "date"
+      },
+      "display_name": {
+        "type": "keyword"
+      },
+      "event_type": {
+        "type": "keyword"
+      },
+      "timestamp": {
+        "type": "date"
+      },
+      "user_id": {
+        "type": "keyword"
+      },
+      "user_principal_name": {
+        "type": "keyword"
+      }
+    }
+  }
+}

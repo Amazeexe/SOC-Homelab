@@ -1,0 +1,18 @@
+{
+  "index": "zmh-identity-events",
+  "total": 3,
+  "events": [
+    {
+      "event_type": "account_enabled",
+      "@timestamp": "2026-11-22T03:00:13.253317+00:00"
+    },
+    {
+      "event_type": "account_disabled",
+      "@timestamp": "2026-11-22T02:59:43.740319+00:00"
+    },
+    {
+      "event_type": "account_disabled",
+      "@timestamp": "2026-11-22T02:54:46.270894+00:00"
+    }
+  ]
+}

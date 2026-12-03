@@ -35,7 +35,7 @@ The lab combines a bare-metal OPNsense firewall, Cisco switching, a two-node Pro
 - Closed-loop detection validation using controlled Kali and internal-host activity with confirmation in Elastic Security.
 - MITRE ATT&CK-mapped detections, including Nmap service discovery, internal TCP SYN reconnaissance, and SSH password guessing.
 - NetFlow v9 ingestion, VLAN enrichment, flow dashboards, and dedicated 90-day retention.
-- Python/MSAL-based Microsoft Entra ID monitoring using Microsoft Graph and validated account-state changes.
+- Python/MSAL-based Microsoft Entra ID monitoring using Microsoft Graph, JSONL security events and TLS-verified Elasticsearch forwarding with deterministic document IDs; indexed account disablement and re-enablement verified.
 - ES|QL detection of blocked WAN reconnaissance, validated from an external network.
 - External SSH exposure investigation, firewall remediation, and external retest.
 - Internal PKI using a Vault root/intermediate hierarchy, service certificates, and an Nginx HTTPS reverse proxy for Kibana.
@@ -74,6 +74,10 @@ The root README is intentionally kept skimmable. Detailed implementation notes, 
 Sanitized reference copies of active security configuration are published in [`configs/`](configs/README.md). Secrets, passwords, private keys, Vault material, and service tokens are excluded.
 
 Direct links: [Filebeat](configs/sanitized/filebeat-opnsense.yml) · [Logstash](configs/sanitized/logstash-opnsense.conf) · [Elasticsearch](configs/sanitized/elasticsearch.yml) · [Kibana](configs/sanitized/kibana.yml) · [Suricata rules](configs/sanitized/suricata-local.rules) · [Suricata ECS template](configs/sanitized/suricata-alerts-ecs-template.json)
+
+## Security Automation Source
+
+[Cloud identity monitor (Python)](scripts/cloud-identity-monitor/README.md) — Graph authentication, directory snapshot comparison, structured event generation, API-key-based Elasticsearch forwarding and duplicate handling.
 
 ## Technology Stack
 
