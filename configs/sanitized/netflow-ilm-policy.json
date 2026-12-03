@@ -1,0 +1,22 @@
+{
+  "policy": {
+    "phases": {
+      "hot": {
+        "min_age": "0ms",
+        "actions": {}
+      },
+      "delete": {
+        "min_age": "90d",
+        "actions": {
+          "delete": {
+            "delete_searchable_snapshot": true
+          }
+        }
+      }
+    },
+    "_meta": {
+      "managed": false,
+      "description": "90-day retention for OPNsense NetFlow indices in the SOC homelab"
+    }
+  }
+}

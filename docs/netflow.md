@@ -22,9 +22,29 @@ NetFlow records describe connections and traffic volumes rather than full packet
 - Elasticsearch credentials are managed through the Logstash keystore rather than embedded in published configuration.
 - Daily flow indices use a dedicated 90-day lifecycle policy, with one primary shard and zero replicas for the single-node Elasticsearch deployment.
 
+## Configuration artifacts
+
+The NetFlow pipeline runs independently of the main Filebeat/Suricata pipeline, with one configured worker. Its input binds to the internal security-services address. The filter copies IPv4 addresses, transport ports, packet counts and byte counts into ECS fields, and translates protocol numbers 6, 17 and 1 into TCP, UDP and ICMP labels.
+
+The same regex dictionary classifies source and destination addresses. When both labels begin with `VLAN`, the pipeline distinguishes intra-VLAN from inter-VLAN traffic; all other combinations (including untagged LAN and unmapped addresses) are classified as `other`. This is IP-subnet-based inference, not direct observation of 802.1Q tags.
+
+The Elasticsearch output uses HTTPS and CA trust with keystore-backed credentials. Logstash-managed templates and ILM are disabled for this output because the composable template attaches the lifecycle policy in Elasticsearch itself. The daily indices are eligible for deletion at 90 days of index age, without a rollover action. The template uses native IP mappings, integer ports, long byte/packet counts, keyword labels and priority 250.
+
+Published configuration snapshots:
+
+- [Logstash pipeline definitions](../configs/sanitized/logstash-pipelines.yml)
+- [NetFlow pipeline](../configs/sanitized/netflow.conf)
+- [VLAN mapping dictionary](../configs/sanitized/vlan-mapping.yml)
+- [90-day ILM policy](../configs/sanitized/netflow-ilm-policy.json)
+- [Composable index template](../configs/sanitized/netflow-index-template.json)
+
+The JSON files contain the policy and template request bodies, omitting server-generated GET-response metadata. The template should be installed after its referenced lifecycle policy. Deployment paths and internal addresses are retained for context; these files are not a turnkey deployment.
+
 ## Validation
 
 The collector was verified by checking the on-disk template cache and Logstash pipeline event counters. During one observed check, the pipeline reported 654 events in and 654 events out; indexed flows were subsequently confirmed in Kibana. Pipeline counters alone are not evidence that every exported packet was received or indexed, so downstream search validation was performed as well.
+
+The December 3, 2026 ILM response also showed six daily NetFlow indices associated with the custom policy and the expected composable template. This verifies policy association, not that a 90-day deletion has already occurred.
 
 ## Operational use cases
 

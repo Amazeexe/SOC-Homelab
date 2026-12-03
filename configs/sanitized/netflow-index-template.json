@@ -1,0 +1,71 @@
+{
+  "index_patterns": [
+    "opnsense-netflow-*"
+  ],
+  "template": {
+    "settings": {
+      "index": {
+        "lifecycle": {
+          "name": "homelab-netflow-90-day"
+        },
+        "number_of_shards": "1",
+        "number_of_replicas": "0"
+      }
+    },
+    "mappings": {
+      "properties": {
+        "destination": {
+          "properties": {
+            "port": {
+              "type": "integer"
+            },
+            "ip": {
+              "type": "ip"
+            }
+          }
+        },
+        "source": {
+          "properties": {
+            "port": {
+              "type": "integer"
+            },
+            "ip": {
+              "type": "ip"
+            }
+          }
+        },
+        "network": {
+          "properties": {
+            "bytes": {
+              "type": "long"
+            },
+            "transport": {
+              "type": "keyword"
+            },
+            "packets": {
+              "type": "long"
+            }
+          }
+        },
+        "labels": {
+          "properties": {
+            "source_vlan": {
+              "type": "keyword"
+            },
+            "vlan_traffic_type": {
+              "type": "keyword"
+            },
+            "destination_vlan": {
+              "type": "keyword"
+            }
+          }
+        }
+      }
+    }
+  },
+  "composed_of": [],
+  "priority": 250,
+  "_meta": {
+    "description": "OPNsense NetFlow v9 with ECS normalization, VLAN classification, and 90-day retention"
+  }
+}
