@@ -214,11 +214,23 @@ The internal result is consistent with reconnaissance from the dedicated validat
 
 The samples preserve selected original alert fields, including scheduled execution timestamps, aggregate values, configured rule identifiers and ATT&CK mappings. The external public address is replaced with RFC 5737 documentation address `192.0.2.10`. Redundant search-response metadata, alert instance identifiers, internal URLs, user metadata and repeated query definitions are omitted. The two examples establish successful alert generation, not comprehensive detection accuracy.
 
+### Alert evidence in Elastic Security
+
+![Internal NetFlow SYN scan alert showing destination and 191 flow records](images/elastic-Detection-Rules-And-Alerts/Internal-SYN-ScanAlert.png)
+
+*Internal scheduled ES|QL alert with source and destination context, 191 flow records and medium severity.*
+
+![External WAN SYN scan alert showing ten blocked attempts](images/elastic-Detection-Rules-And-Alerts/External-SynScanAlert.png)
+
+*External scheduled ES|QL alert with ten blocked attempts and medium severity. The public source address is redacted in both displayed reason fields. The linked JSON samples above contain the remaining aggregate fields.*
+
 ## Elastic Security Rule Validation
 
-The documented rule set includes Nmap ACK-scan, internal TCP SYN reconnaissance, SSH password-guessing, blocked WAN reconnaissance, and Endpoint Security detections, plus the validated internal NetFlow scan rule. The older screenshot below predates the WAN rule; ongoing rule review is needed to verify continued coverage.
+The December 2026 rule overview shows six installed and enabled rules (five custom and one Elastic-provided), each reporting a successful last execution at the time of capture. This verifies observed rule execution health, not comprehensive detection coverage. The two new ES|QL rules complement the existing Suricata, Linux SSH and Elastic Defend detections.
 
-![Updated Elastic Security rules](images/kibana/Kibana_Security_Rules_Updated.png)
+![Current Elastic Security detection rules](images/elastic-Detection-Rules-And-Alerts/Rules%20Screenshot.png)
+
+*Six enabled rules with successful last responses, including the new external firewall and internal NetFlow scan rules.*
 
 The rules are exercised with controlled lab activity and only considered complete after the source telemetry, query logic, and resulting Security alert are confirmed end-to-end.
 
