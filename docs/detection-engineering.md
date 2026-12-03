@@ -9,14 +9,15 @@ Generate known activity -> Observe network/endpoint telemetry -> Query in Elasti
 -> Confirm detection -> Investigate/tune noise -> Repeat
 ```
 
-## Current Validated Detections
+## Detection Coverage
 
 | Detection | Data Source | Elastic Logic | ATT&CK |
 |---|---|---|---|
-| Nmap ACK scan from the red-team segment | Suricata via Logstash | KQL rule against ECS-normalized Suricata alert indices | `T1046` Network Service Discovery |
+| Nmap ACK scan from the red-team segment | Suricata via Logstash | KQL rule against ECS-normalized Suricata alert indices | `T1590` Gather Victim Network Information (current exported mapping; review for internal discovery) |
 | Internal TCP SYN scan / possible insider reconnaissance | Custom Suricata SID `9000001` via Logstash | Query rule matching the custom internal-scan signature | `T1046` Network Service Discovery |
 | Linux SSH password guessing | Elastic Agent system/auth | EQL sequence: three failed password logins from same source/host within 60 seconds | `T1110.001` Password Guessing |
 | Blocked WAN TCP SYN reconnaissance | OPNsense firewall logs | ES\|QL aggregation by source IP and distinct destination ports | `T1046` Network Service Discovery (behavioral mapping) |
+| Internal TCP SYN port scan | OPNsense NetFlow | ES\|QL aggregation by source, destination and one-minute bucket | `T1046` Network Service Discovery (configured; alert validation evidence pending) |
 
 ## Nmap ACK-Scan Validation
 
@@ -117,6 +118,33 @@ sequence by source.ip, host.name with maxspan=60s
 
 The rule operates against `logs-system.auth-*` and is mapped to **Credential Access → T1110 → T1110.001 Password Guessing**.
 
+## Internal TCP SYN Port Scan — NetFlow ES|QL
+
+The newer internal rule uses flow telemetry directly instead of relying on a Suricata signature. It groups TCP flows by source address, destination address and fixed one-minute timestamp buckets, looking for at least ten distinct destination ports.
+
+```esql
+FROM opnsense-netflow-*
+| WHERE network.transport == "tcp"
+  AND (`netflow.tcp_flags` == 2 OR `netflow.tcp_flags` == 194)
+  AND CIDR_MATCH(source.ip, "192.168.0.0/16")
+  AND CIDR_MATCH(destination.ip, "192.168.0.0/16")
+| STATS
+    unique_ports = COUNT_DISTINCT(destination.port),
+    flow_records = COUNT(*),
+    total_packets = SUM(network.packets)
+  BY source.ip, destination.ip,
+     time_window = BUCKET(@timestamp, 1 minute)
+| WHERE unique_ports >= 10
+| SORT unique_ports DESC
+| LIMIT 100
+```
+
+The filter accepts TCP flag values 2 (SYN) or 194 (SYN with ECE and CWR), and limits both addresses to the lab's 192.168.0.0/16 range. Output includes distinct destination-port count, flow-record count and summed packet count. The rule is enabled in the December 2026 export, but end-to-end triggered-alert evidence has not yet been added.
+
+The older Suricata high-rate SYN signature is complementary, not equivalent: it counts SYN activity per source over a short interval, whereas this rule counts distinct destination ports per source/destination pair in fixed one-minute buckets. Scans crossing a bucket boundary, spreading across targets, or using other TCP flag combinations can be missed; authorized inventory or vulnerability scans can produce legitimate matches. NetFlow exporter visibility and timing also affect coverage.
+
+See [Network Flow Monitoring](netflow.md) for the underlying pipeline.
+
 ## Blocked WAN Reconnaissance — ES|QL
 
 A separate firewall-based detection was developed to identify inbound blocked TCP SYN probes from one source across multiple destination ports. This covers WAN attempts even when the firewall prevents them from reaching an endpoint.
@@ -137,7 +165,7 @@ FROM firewall-logs-*
 | LIMIT 100
 ```
 
-The interface identifier is specific to this lab. The threshold is based on distinct destination ports rather than simply total attempts, which helps distinguish multi-port reconnaissance from repeated connection attempts to a single service. The aggregation evaluates the rule's configured search window; its duration should be recorded with the exported rule.
+The interface identifier is specific to this lab. The threshold is based on distinct destination ports rather than simply total attempts, which helps distinguish multi-port reconnaissance from repeated connection attempts to a single service. The aggregation evaluates the rule's configured search window; the exported rule searches the preceding six minutes on a five-minute schedule. It groups by source address across that full window, without the internal rule's per-destination or one-minute grouping. The WAN interface and block action scope the result; there is no separate public-source CIDR exclusion.
 
 On December 2, 2026, an authorized scan from a cellular-connected device against the lab's own public address generated the expected Security alert. The source address was initially missing from the alert display. Renaming the grouped `src_ip` field to `source.ip` corrected the alert context, and the source IP subsequently populated.
 
@@ -145,9 +173,26 @@ A threshold match is a reconnaissance signal, not proof of compromise. The firew
 
 See [WAN SSH Exposure Case Study](wan-ssh-exposure.md) for the earlier exposure finding and [Network Flow Monitoring](netflow.md) for complementary flow visibility.
 
+## Published rule artifacts and scheduling
+
+The [sanitized NDJSON export](../configs/sanitized/elastic-custom-detections.ndjson) contains only the two custom ES|QL rules. Existing Suricata and SSH rules remain documented above, and the vendor-provided Elastic Defend rule is not republished.
+
+| Setting | Internal NetFlow scan | External WAN scan |
+|---|---|---|
+| Execution interval | 5 minutes | 5 minutes |
+| Search window | 6 minutes | 6 minutes |
+| Additional lookback | 1 minute | 1 minute |
+| Aggregation | Source + destination + fixed 1-minute bucket | Source across search window |
+| Distinct port threshold | 10 | 10 |
+| Severity / risk score | Medium / 47 | Medium / 47 |
+| Result limit / maximum signals | 100 / 100 | 100 / 100 |
+| ATT&CK mapping | T1046 | T1046 |
+
+The additional lookback helps cover ingestion or scheduling delays but overlapping windows can lead to repeated aggregate matches; duplicate-alert behavior should be tested. Neither rule has exported actions or exception lists configured. The artifact retains rule identifiers, queries and settings, but removes instance-specific saved-object IDs, user/timestamp metadata, the Kibana URL and the original six-rule export summary. It is a curated reference export; re-import has not been tested.
+
 ## Elastic Security Rule Validation
 
-The documented rule set includes Nmap ACK-scan, internal TCP SYN reconnaissance, SSH password-guessing, blocked WAN reconnaissance, and Endpoint Security detections. The older screenshot below predates the WAN rule; ongoing rule review is needed to verify continued coverage.
+The documented rule set includes Nmap ACK-scan, internal TCP SYN reconnaissance, SSH password-guessing, blocked WAN reconnaissance, and Endpoint Security detections, plus the newly configured internal NetFlow scan rule. The older screenshot below predates the WAN rule; ongoing rule review is needed to verify continued coverage.
 
 ![Updated Elastic Security rules](images/kibana/Kibana_Security_Rules_Updated.png)
 

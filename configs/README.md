@@ -12,13 +12,14 @@ These files are sanitized reference snapshots of configuration used in the SOC h
 | [`sanitized/kibana.yml`](sanitized/kibana.yml) | Kibana HTTPS, Elasticsearch trust, Fleet output configuration, and sanitized service-account/encryption settings. |
 | [`sanitized/suricata-local.rules`](sanitized/suricata-local.rules) | Active custom internal reconnaissance and SSH brute-force Suricata rules used for lab detection testing. |
 | [`sanitized/suricata-alerts-ecs-template.json`](sanitized/suricata-alerts-ecs-template.json) | Elasticsearch index template that maps Suricata alert fields to ECS-compatible types, including `source.ip` and `destination.ip` as native `ip` fields. |
-
 | [`sanitized/logstash-pipelines.yml`](sanitized/logstash-pipelines.yml) | Separate main and NetFlow pipelines; one worker for NetFlow. |
 | [`sanitized/netflow.conf`](sanitized/netflow.conf) | NetFlow v9 UDP input, template cache, ECS field copying, VLAN enrichment, HTTPS output with keystore references. |
 | [`sanitized/vlan-mapping.yml`](sanitized/vlan-mapping.yml) | Regex-based IPv4 subnet classification. |
 | [`sanitized/netflow-ilm-policy.json`](sanitized/netflow-ilm-policy.json) | Request body for the `homelab-netflow-90-day` policy. |
 | [`sanitized/netflow-index-template.json`](sanitized/netflow-index-template.json) | Request body for the `opnsense-netflow-template` composable template. |
 | [`sanitized/netflow-sample-event.json`](sanitized/netflow-sample-event.json) | Sanitized observed NetFlow document demonstrating ECS normalization and inter-VLAN classification; public next-hop address replaced with a documentation address. |
+
+| [`sanitized/elastic-custom-detections.ndjson`](sanitized/elastic-custom-detections.ndjson) | Curated export of the internal NetFlow and external firewall ES\|QL scan rules. |
 
 ## Telemetry Flow
 
@@ -68,4 +69,4 @@ This allows Elastic Security rules to use native IP/CIDR queries instead of stri
 
 ## Additional artifacts to publish
 
-The Nginx reverse-proxy configuration, Entra Python monitor, and Elastic detection exports are documented in the relevant technical pages. Sanitized copies should be added from the actual deployed files rather than reconstructed from documentation. Never include real credentials, tokens, keystore contents, public IP addresses, or private keys.
+The Nginx reverse-proxy configuration and Entra Python monitor are documented in the relevant technical pages. Sanitized copies should be added from the actual deployed files rather than reconstructed from documentation. Never include real credentials, tokens, keystore contents, public IP addresses, or private keys.
