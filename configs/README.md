@@ -18,6 +18,7 @@ These files are sanitized reference snapshots of configuration used in the SOC h
 | [`sanitized/vlan-mapping.yml`](sanitized/vlan-mapping.yml) | Regex-based IPv4 subnet classification. |
 | [`sanitized/netflow-ilm-policy.json`](sanitized/netflow-ilm-policy.json) | Request body for the `homelab-netflow-90-day` policy. |
 | [`sanitized/netflow-index-template.json`](sanitized/netflow-index-template.json) | Request body for the `opnsense-netflow-template` composable template. |
+| [`sanitized/netflow-sample-event.json`](sanitized/netflow-sample-event.json) | Sanitized observed NetFlow document demonstrating ECS normalization and inter-VLAN classification; public next-hop address replaced with a documentation address. |
 
 ## Telemetry Flow
 

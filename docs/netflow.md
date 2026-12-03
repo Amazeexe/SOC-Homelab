@@ -46,6 +46,25 @@ The collector was verified by checking the on-disk template cache and Logstash p
 
 The December 3, 2026 ILM response also showed six daily NetFlow indices associated with the custom policy and the expected composable template. This verifies policy association, not that a 90-day deletion has already occurred.
 
+### Indexed flow evidence
+
+A [sanitized sample event](../configs/sanitized/netflow-sample-event.json) from the December 3, 2026 daily index demonstrates the enrichment of an observed TCP flow from the domain workstation to the Elasticsearch service.
+
+| Field | Observed value |
+|---|---|
+| Source | `192.168.50.171:54991` |
+| Destination | `192.168.40.10:9200` |
+| Network transport | TCP |
+| Network packets | 14 |
+| Network bytes | 6,730 |
+| Source VLAN | VLAN50-Workstation |
+| Destination VLAN | VLAN40-Security |
+| Traffic classification | inter-vlan |
+
+The event retains the original NetFlow fields alongside the normalized ECS fields. The matching raw and normalized byte counts, packet counts, IP addresses and ports provide evidence that the field-copy logic is working. The destination port and known service placement are consistent with expected Elasticsearch communication; a flow record alone does not establish the application payload or authentication outcome.
+
+The sample contains the original document's `_source` rather than the duplicated Elasticsearch search-response fields and document metadata. The public next-hop address has been replaced with the RFC 5737 documentation address `192.0.2.1`; it is not an observed next hop. Internal addresses and other event values are preserved.
+
 ## Operational use cases
 
 - Identify high-volume source/destination pairs and traffic trends by VLAN.
