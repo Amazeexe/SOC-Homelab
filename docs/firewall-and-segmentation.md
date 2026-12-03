@@ -133,3 +133,15 @@ A controlled Kali-to-security-network connection attempt is visible in Kibana wi
 ![Firewall block VLAN70 to VLAN40](images/kibana/firewall-block-vlan70-to-vlan40.webp)
 
 This demonstrates the intended closed loop: **policy blocks the traffic, logging preserves the event, and Elastic makes the enforcement visible for investigation.**
+
+## WAN Management Exposure and Remote Access
+
+WireGuard provides a remote-access path for the lab. Direct public access to administrative services is not the intended access model.
+
+An external scan in November 2026 found TCP/22 reachable. An explicit inbound WAN block was added and a retest reported the port as filtered. SSH remains needed for trusted administration. The root cause of the original exposure was not conclusively established; no compromise is claimed.
+
+See the [WAN SSH exposure case study](wan-ssh-exposure.md) for the before/after evidence and [Detection Engineering](detection-engineering.md) for the subsequent firewall-based reconnaissance rule.
+
+## Network Flow Export
+
+OPNsense exports NetFlow v9 to the internal Logstash collector over UDP/2055. This supplements, rather than replaces, Filebeat and Suricata telemetry. See [Network Flow Monitoring](netflow.md).

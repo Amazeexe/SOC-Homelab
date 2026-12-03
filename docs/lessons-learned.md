@@ -160,3 +160,21 @@ Observe anomaly -> identify the actual source -> change the narrowest control ne
 ```
 
 That troubleshooting history is intentionally preserved because it demonstrates how the environment is operated, not merely how it was installed.
+
+## Subsequent Firewall Maintenance and Exposure Validation
+
+The November 2026 OPNsense maintenance cycle continued through staged upgrades, preserving configuration backups and boot environments. Suricata and Filebeat were checked afterward; the legacy Suricata rules view was used to locate the existing local rules after the interface changed. The operational priority remained preservation of network controls and telemetry.
+
+The WAN SSH exposure finding demonstrated why external validation matters in addition to reviewing firewall policy. The external scan changed from open to filtered after remediation; the exact original cause was not established. See [WAN SSH Exposure Case Study](wan-ssh-exposure.md).
+
+## Aggregated Alerts Need Investigation Context
+
+The WAN reconnaissance ES|QL rule initially fired without a populated source address in the alert display. Renaming the grouped source field to the expected ECS field corrected that context. A detection can technically fire yet still be difficult to investigate if the alert lacks the entities an analyst needs. See [Detection Engineering](detection-engineering.md).
+
+## Authentication and Authorization Are Separate
+
+The Entra monitor initially received a Graph 403 response despite using application authentication. Correcting application permissions and administrator consent resolved the access issue; controlled account changes then validated monitoring. See [Cloud Identity Monitoring](cloud-identity-monitoring.md).
+
+## Browser Trust and Backend Trust Are Separate
+
+Installing the internal root CA did not fix the Kibana browser warning until Nginx presented the intermediate certificate with its leaf. Upstream proxy verification was retained. See [Vault PKI](pki.md).

@@ -16,6 +16,7 @@ Generate known activity -> Observe network/endpoint telemetry -> Query in Elasti
 | Nmap ACK scan from the red-team segment | Suricata via Logstash | KQL rule against ECS-normalized Suricata alert indices | `T1046` Network Service Discovery |
 | Internal TCP SYN scan / possible insider reconnaissance | Custom Suricata SID `9000001` via Logstash | Query rule matching the custom internal-scan signature | `T1046` Network Service Discovery |
 | Linux SSH password guessing | Elastic Agent system/auth | EQL sequence: three failed password logins from same source/host within 60 seconds | `T1110.001` Password Guessing |
+| Blocked WAN TCP SYN reconnaissance | OPNsense firewall logs | ES\|QL aggregation by source IP and distinct destination ports | `T1046` Network Service Discovery (behavioral mapping) |
 
 ## Nmap ACK-Scan Validation
 
@@ -116,9 +117,37 @@ sequence by source.ip, host.name with maxspan=60s
 
 The rule operates against `logs-system.auth-*` and is mapped to **Credential Access → T1110 → T1110.001 Password Guessing**.
 
+## Blocked WAN Reconnaissance — ES|QL
+
+A separate firewall-based detection was developed to identify inbound blocked TCP SYN probes from one source across multiple destination ports. This covers WAN attempts even when the firewall prevents them from reaching an endpoint.
+
+```esql
+FROM firewall-logs-*
+| WHERE proto == "tcp"
+  AND direction == "in"
+  AND interface == "igb0"
+  AND action == "block"
+  AND fw_tcp_flags == "S"
+| STATS attempts = COUNT(*),
+        unique_ports = COUNT_DISTINCT(fw_dst_port)
+  BY src_ip
+| RENAME src_ip AS `source.ip`
+| WHERE unique_ports >= 10
+| SORT unique_ports DESC
+| LIMIT 100
+```
+
+The interface identifier is specific to this lab. The threshold is based on distinct destination ports rather than simply total attempts, which helps distinguish multi-port reconnaissance from repeated connection attempts to a single service. The aggregation evaluates the rule's configured search window; its duration should be recorded with the exported rule.
+
+On December 2, 2026, an authorized scan from a cellular-connected device against the lab's own public address generated the expected Security alert. The source address was initially missing from the alert display. Renaming the grouped `src_ip` field to `source.ip` corrected the alert context, and the source IP subsequently populated.
+
+A threshold match is a reconnaissance signal, not proof of compromise. The firewall action indicates that these logged probes were blocked. Legitimate monitoring or scanning services can also generate this pattern, and the threshold and time window require continued tuning.
+
+See [WAN SSH Exposure Case Study](wan-ssh-exposure.md) for the earlier exposure finding and [Network Flow Monitoring](netflow.md) for complementary flow visibility.
+
 ## Elastic Security Rule Validation
 
-The current Elastic Security rule set includes the validated Nmap ACK-scan, internal TCP SYN reconnaissance, SSH password-guessing, and Endpoint Security detections.
+The documented rule set includes Nmap ACK-scan, internal TCP SYN reconnaissance, SSH password-guessing, blocked WAN reconnaissance, and Endpoint Security detections. The older screenshot below predates the WAN rule; ongoing rule review is needed to verify continued coverage.
 
 ![Updated Elastic Security rules](images/kibana/Kibana_Security_Rules_Updated.png)
 

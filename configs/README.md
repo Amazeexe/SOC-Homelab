@@ -1,6 +1,6 @@
 # Sanitized Configuration Artifacts
 
-These files are sanitized reference copies of the active configuration used in the SOC homelab. They are included to show how the telemetry pipeline, TLS trust, ECS normalization, and local IDS rules are implemented without publishing credentials, private keys, service tokens, or other sensitive material.
+These files are sanitized reference snapshots of configuration used in the SOC homelab. Some predate the November/December NetFlow, reverse-proxy, and detection updates; they are not a complete current configuration export. They are included to show how the telemetry pipeline, TLS trust, ECS normalization, and local IDS rules are implemented without publishing credentials, private keys, service tokens, or other sensitive material.
 
 ## Files
 
@@ -58,3 +58,7 @@ This allows Elastic Security rules to use native IP/CIDR queries instead of stri
 - Values such as `<REDACTED>` and `<CA_FINGERPRINT>` are placeholders.
 - These files document the homelab architecture and are not intended to be copied unchanged into another environment.
 - Logstash validates the Elasticsearch certificate chain and server identity using the internal root CA with `ssl_verification_mode => "full"`.
+
+## Additional artifacts to publish
+
+The newer NetFlow pipeline, VLAN lookup, Nginx reverse-proxy configuration, Entra Python monitor, and Elastic detection exports are documented in the relevant technical pages. Sanitized copies should be added from the actual deployed files rather than reconstructed from documentation. Never include real credentials, tokens, keystore contents, public IP addresses, or private keys.

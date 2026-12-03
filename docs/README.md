@@ -9,6 +9,9 @@ This directory contains the deeper technical documentation for the SOC homelab. 
 - [Elastic & Endpoint Telemetry](elastic-and-endpoint-telemetry.md) — Filebeat/Logstash/Elasticsearch pipeline, verified TLS, Fleet, Elastic Defend, Sysmon, and GPO-based deployment.
 - [Elastic Operations & Lifecycle Management](elastic-operations.md) — staged Elastic upgrades, snapshots, shard-recovery validation, custom ILM retention, safe historical cleanup, and capacity management.
 - [Detection Engineering](detection-engineering.md) — Nmap, internal reconnaissance, SSH password-guessing detections, ATT&CK mapping, validation chains, and false-positive tuning.
+- [Network Flow Monitoring](netflow.md) — NetFlow v9 ingestion, template caching, VLAN enrichment, retention, and flow analysis.
+- [Cloud Identity Monitoring](cloud-identity-monitoring.md) — Python, MSAL, Graph permissions, and validated Entra user-state monitoring.
+- [WAN SSH Exposure Case Study](wan-ssh-exposure.md) — external reachability finding, firewall remediation, and retest.
 - [Active Directory](active-directory.md) — AD DS, workstation/domain discovery, Group Policy security deployment, and Kali-to-workstation validation.
 - [Infrastructure](infrastructure.md) — physical path, Proxmox roles, switching, management plane, backups, and storage-failure recovery.
 - [Vault PKI](pki.md) — root/intermediate hierarchy, service certificates, and browser/service trust.

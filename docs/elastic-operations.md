@@ -116,3 +116,7 @@ The cluster is intentionally single-node, so replica shards cannot be allocated 
 - Investigate yellow cluster health with allocation explanations before changing replica settings or assuming data loss.
 
 This maintenance cycle turned a simple version upgrade into a broader exercise in **SIEM administration, lifecycle management, backup/recovery planning, capacity management, and operational troubleshooting**.
+
+## NetFlow Retention
+
+The later NetFlow deployment introduced daily `opnsense-netflow-*` indices with a dedicated 90-day lifecycle policy, one primary shard, and zero replicas. This is separate from the historical retention model documented above. See [Network Flow Monitoring](netflow.md) for the ingestion and validation workflow.

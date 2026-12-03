@@ -69,3 +69,21 @@ The Vault-issued trust model is used across internal services including:
 Private keys, Vault unseal shares, root tokens, service tokens, passwords, and other authentication material are intentionally excluded from the repository.
 
 Only sanitized configuration and public certificate/trust evidence should be committed.
+
+## Kibana Reverse Proxy and Certificate Chain
+
+Nginx terminates browser-facing HTTPS on the ELK host and proxies HTTPS to Kibana on loopback TCP/5601. Kibana's public base URL uses the internal DNS name, while its listener is restricted to loopback. Direct access to TCP/5601 from a remote client was tested and failed as intended.
+
+The internal root CA was installed on an Android client for browser trust. The OPNsense management interface validated successfully, but the Kibana reverse proxy still produced a certificate warning because Nginx presented only the leaf certificate.
+
+The correction was to configure Nginx with a full-chain certificate file containing the service leaf and issuing intermediate, in that order. The trusted root remains installed on the client rather than needing to be sent by the server.
+
+```text
+Browser -> Nginx (leaf + intermediate)
+                 -> HTTPS to Kibana on loopback
+                    (upstream certificate verification enabled)
+```
+
+The browser-facing `ssl_certificate` chain and the upstream `proxy_ssl_trusted_certificate` trust bundle serve different purposes. The upstream trust configuration was retained rather than replacing it with the server's leaf chain. OpenSSL client verification and mobile browser testing confirmed the corrected chain on December 1, 2026.
+
+Private keys and certificate contents are not included. The published Kibana configuration snapshot predates this reverse-proxy change and should not be treated as the current complete deployment configuration.

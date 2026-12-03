@@ -183,3 +183,11 @@ Generate activity -> Observe telemetry -> Validate parsing/mappings
 ```
 
 That workflow is documented in more detail in [Detection Engineering & Validation](detection-engineering.md).
+
+## Additional Network Telemetry: NetFlow
+
+OPNsense also exports NetFlow v9 to a separate Logstash UDP input. The resulting daily `opnsense-netflow-*` indices support flow analysis and VLAN enrichment alongside the existing firewall, IDS, and endpoint logs. See [Network Flow Monitoring](netflow.md).
+
+## Kibana Reverse Proxy
+
+Nginx now serves Kibana HTTPS on the ELK host; Kibana listens on loopback rather than exposing its application listener across the security VLAN. The reverse proxy verifies the TLS connection to the Kibana backend. Browser-facing certificate-chain delivery and upstream trust are configured separately. See [Vault PKI](pki.md#kibana-reverse-proxy-and-certificate-chain).

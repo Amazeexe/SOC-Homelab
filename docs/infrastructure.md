@@ -116,3 +116,9 @@ As physical hardware changes, this page can be expanded with stable information 
 - final interface assignments for the added Intel NIC.
 
 Those details will be added as they become stable parts of the long-term build.
+
+## November 2026 Management Access Review
+
+A dedicated non-root administrative account with sudo access was created on the second Proxmox node, and administrative access tests succeeded. SSH configuration was reviewed as part of moving away from direct root access. Disabling root SSH and password authentication is a separate hardening step; completion is not asserted here without final effective-configuration and access-test evidence.
+
+The two-node cluster reported quorum with both nodes participating during the review. The management plane remains isolated from ordinary workloads. OPNsense administration was also moved toward a named administrative account, with sudo access corrected for SSH administration and root GUI access disabled.

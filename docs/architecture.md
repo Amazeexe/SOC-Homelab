@@ -19,12 +19,13 @@ The lab is designed around **separate trust zones, centralized Layer 3 policy en
 | Cisco 3560CX | Managed access/trunk switch | `192.168.99.3` |
 | pve1 | Proxmox hypervisor | `192.168.99.2` |
 | pve2 | Proxmox hypervisor | `192.168.99.50` |
-| ELK | Elasticsearch, Logstash, Kibana, Fleet | `192.168.40.10` |
+| ELK | Elasticsearch, Logstash, Kibana, Fleet, Nginx HTTPS reverse proxy | `192.168.40.10` |
 | OpenVAS | Greenbone vulnerability scanner | `192.168.40.20` |
 | HashiCorp Vault | Internal PKI / certificate authority | `192.168.40.30` |
 | DC01 | Windows Server 2025 AD DS / DNS | `192.168.60.10` |
 | ZMH-WS1 | Windows 11 domain workstation | `192.168.50.171` |
 | Kali | Red-team / validation host | `192.168.70.10` |
+| Cloud identity monitor | Ubuntu LXC, Python/MSAL/Microsoft Graph | VLAN 40 |
 
 ## Physical and Logical Flow
 
@@ -78,6 +79,8 @@ Elastic Agent / Fleet
     v
 Elasticsearch
 ```
+
+The existing topology image predates the November/December additions. OPNsense NetFlow v9 now feeds Logstash on UDP/2055; the cloud identity monitor separately queries Microsoft Graph, and Nginx provides the Kibana HTTPS entry point. WireGuard provides remote access. See [NetFlow](netflow.md), [Cloud Identity Monitoring](cloud-identity-monitoring.md), and [PKI](pki.md).
 
 Network prevention, IDS visibility, endpoint telemetry, authentication data, and detection alerts are intentionally brought together in Elastic so that one controlled action can be followed across multiple layers.
 

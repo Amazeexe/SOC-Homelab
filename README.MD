@@ -34,7 +34,11 @@ The lab combines a bare-metal OPNsense firewall, Cisco switching, a two-node Pro
 - Elastic platform operations including a staged `8.19.11 → 8.19.20 → 9.5.1` upgrade, pre/post snapshots, shard-recovery validation, custom 30/90-day ILM retention, and safe historical cleanup.
 - Closed-loop detection validation using controlled Kali and internal-host activity with confirmation in Elastic Security.
 - MITRE ATT&CK-mapped detections, including Nmap service discovery, internal TCP SYN reconnaissance, and SSH password guessing.
-- Internal PKI using a Vault root/intermediate hierarchy and service certificates.
+- NetFlow v9 ingestion, VLAN enrichment, flow dashboards, and dedicated 90-day retention.
+- Python/MSAL-based Microsoft Entra ID monitoring using Microsoft Graph and validated account-state changes.
+- ES|QL detection of blocked WAN reconnaissance, validated from an external network.
+- External SSH exposure investigation, firewall remediation, and external retest.
+- Internal PKI using a Vault root/intermediate hierarchy, service certificates, and an Nginx HTTPS reverse proxy for Kibana.
 - Credentialed vulnerability management with Greenbone/OpenVAS.
 - Failure and tuning narratives covering IDS false positives, certificate-chain failures, firewall-discovered application behavior, and a Proxmox storage rebuild.
 
@@ -55,6 +59,9 @@ The root README is intentionally kept skimmable. Detailed implementation notes, 
 | Elastic, Fleet, Elastic Defend & Sysmon | [docs/elastic-and-endpoint-telemetry.md](docs/elastic-and-endpoint-telemetry.md) |
 | Elastic operations, upgrades & lifecycle management | [docs/elastic-operations.md](docs/elastic-operations.md) |
 | Detection engineering & validation | [docs/detection-engineering.md](docs/detection-engineering.md) |
+| Network flow monitoring | [docs/netflow.md](docs/netflow.md) |
+| Cloud identity monitoring | [docs/cloud-identity-monitoring.md](docs/cloud-identity-monitoring.md) |
+| WAN SSH exposure case study | [docs/wan-ssh-exposure.md](docs/wan-ssh-exposure.md) |
 | Active Directory & GPO deployment | [docs/active-directory.md](docs/active-directory.md) |
 | Physical infrastructure, Proxmox & switching | [docs/infrastructure.md](docs/infrastructure.md) |
 | Vault PKI & certificate trust | [docs/pki.md](docs/pki.md) |
@@ -78,6 +85,9 @@ Direct links: [Filebeat](configs/sanitized/filebeat-opnsense.yml) · [Logstash](
 | SIEM / Search | Elasticsearch, Logstash, Kibana, Elastic Security |
 | Endpoint Security | Elastic Agent, Fleet, Elastic Defend, Sysmon, Windows Event Logs |
 | Identity / Management | Windows Server 2025, Active Directory, Group Policy, DNS, Kerberos, LDAP |
+| Cloud Identity / Automation | Microsoft Entra ID, Microsoft Graph, MSAL, Python |
+| Network Flow Analysis | OPNsense NetFlow v9, Logstash, Elasticsearch, Kibana |
+| Reverse Proxy / Remote Access | Nginx, WireGuard |
 | PKI | HashiCorp Vault, X.509, internal root/intermediate CA |
 | Vulnerability Management | Greenbone / OpenVAS |
 | Virtualization | Proxmox VE cluster |
@@ -87,4 +97,4 @@ Direct links: [Filebeat](configs/sanitized/filebeat-opnsense.yml) · [Logstash](
 
 The lab is operational and continues to evolve around detection quality, telemetry enrichment, segmentation validation, endpoint visibility, infrastructure resilience, and purple-team exercises rather than adding services for their own sake.
 
-Future work will continue to add validated endpoint detections, expand ECS normalization, track infrastructure changes, improve certificate lifecycle automation, and deepen vulnerability-remediation workflows.
+Future work will expand behavioral endpoint and identity detections, complete incident investigation case studies, publish sanitized automation artifacts, introduce SOAR workflows, and deepen vulnerability-remediation workflows.
