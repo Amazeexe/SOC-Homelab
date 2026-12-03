@@ -44,7 +44,21 @@ The JSON files contain the policy and template request bodies, omitting server-g
 
 The collector was verified by checking the on-disk template cache and Logstash pipeline event counters. During one observed check, the pipeline reported 654 events in and 654 events out; indexed flows were subsequently confirmed in Kibana. Pipeline counters alone are not evidence that every exported packet was received or indexed, so downstream search validation was performed as well.
 
+### Live pipeline validation
+
+A later snapshot captured 479,192 input events, 479,168 filtered events and 479,168 output events. The 24-event difference is a point-in-time counter difference, not a measured packet-loss rate.
+
+![Logstash NetFlow pipeline counters](images/netflow/Pipeline_Validation-Netflow.png)
+
+*Live counters for the dedicated NetFlow pipeline.*
+
+### Retention verification
+
 The December 3, 2026 ILM response also showed six daily NetFlow indices associated with the custom policy and the expected composable template. This verifies policy association, not that a 90-day deletion has already occurred.
+
+![NetFlow index lifecycle policy](images/netflow/Netflow-ilmPolicy.png)
+
+*The configured hot phase and deletion phase at 90 days of index age.*
 
 ### Indexed flow evidence
 
@@ -64,6 +78,22 @@ A [sanitized sample event](../configs/sanitized/netflow-sample-event.json) from 
 The event retains the original NetFlow fields alongside the normalized ECS fields. The matching raw and normalized byte counts, packet counts, IP addresses and ports provide evidence that the field-copy logic is working. The destination port and known service placement are consistent with expected Elasticsearch communication; a flow record alone does not establish the application payload or authentication outcome.
 
 The sample contains the original document's `_source` rather than the duplicated Elasticsearch search-response fields and document metadata. The public next-hop address has been replaced with the RFC 5737 documentation address `192.0.2.1`; it is not an observed next hop. Internal addresses and other event values are preserved.
+
+### Inter-VLAN investigation in Discover
+
+The customized Discover table shows 75,876 matching documents from November 30 to December 3, 2026, filtered to workstation-to-security VLAN traffic. The displayed fields include source address, destination port, transport, bytes, packets and all three VLAN classification labels. These are flow records, not unique sessions or individual alerts.
+
+![Customized Discover table for VLAN 50 to VLAN 40 flows](images/netflow/Customized_VLAN40-50Discover.png)
+
+*Repeated indexed flows with normalized fields and consistent inter-VLAN enrichment.*
+
+## Network monitoring dashboard
+
+The dashboard combines source-IP and destination-port rankings, a network-byte time series, and a targeted VLAN 50 to VLAN 40 traffic table. The public source address in the chart has been redacted.
+
+![NetFlow monitoring dashboard](images/netflow/NetflowKibannaDashboard.png)
+
+*The targeted table shows workstation traffic to the security-services host on ports 9200 and 8220, consistent with Elasticsearch and Fleet Server connectivity. Counts represent flow records rather than unique connections.*
 
 ## Operational use cases
 
