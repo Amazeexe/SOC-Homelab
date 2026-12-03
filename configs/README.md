@@ -18,8 +18,10 @@ These files are sanitized reference snapshots of configuration used in the SOC h
 | [`sanitized/netflow-ilm-policy.json`](sanitized/netflow-ilm-policy.json) | Request body for the `homelab-netflow-90-day` policy. |
 | [`sanitized/netflow-index-template.json`](sanitized/netflow-index-template.json) | Request body for the `opnsense-netflow-template` composable template. |
 | [`sanitized/netflow-sample-event.json`](sanitized/netflow-sample-event.json) | Sanitized observed NetFlow document demonstrating ECS normalization and inter-VLAN classification; public next-hop address replaced with a documentation address. |
-
 | [`sanitized/elastic-custom-detections.ndjson`](sanitized/elastic-custom-detections.ndjson) | Curated export of the internal NetFlow and external firewall ES\|QL scan rules. |
+
+| [`sanitized/internal-syn-scan-alert.json`](sanitized/internal-syn-scan-alert.json) | Selected observed alert fields demonstrating internal NetFlow aggregate detection. |
+| [`sanitized/external-syn-scan-alert.json`](sanitized/external-syn-scan-alert.json) | Selected observed WAN alert fields with public source address replaced by a documentation address. |
 
 ## Telemetry Flow
 

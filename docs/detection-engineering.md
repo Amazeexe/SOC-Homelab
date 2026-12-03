@@ -17,7 +17,7 @@ Generate known activity -> Observe network/endpoint telemetry -> Query in Elasti
 | Internal TCP SYN scan / possible insider reconnaissance | Custom Suricata SID `9000001` via Logstash | Query rule matching the custom internal-scan signature | `T1046` Network Service Discovery |
 | Linux SSH password guessing | Elastic Agent system/auth | EQL sequence: three failed password logins from same source/host within 60 seconds | `T1110.001` Password Guessing |
 | Blocked WAN TCP SYN reconnaissance | OPNsense firewall logs | ES\|QL aggregation by source IP and distinct destination ports | `T1046` Network Service Discovery (behavioral mapping) |
-| Internal TCP SYN port scan | OPNsense NetFlow | ES\|QL aggregation by source, destination and one-minute bucket | `T1046` Network Service Discovery (configured; alert validation evidence pending) |
+| Internal TCP SYN port scan | OPNsense NetFlow | ES\|QL aggregation by source, destination and one-minute bucket | `T1046` Network Service Discovery (scheduled alert validated) |
 
 ## Nmap ACK-Scan Validation
 
@@ -139,7 +139,7 @@ FROM opnsense-netflow-*
 | LIMIT 100
 ```
 
-The filter accepts TCP flag values 2 (SYN) or 194 (SYN with ECE and CWR), and limits both addresses to the lab's 192.168.0.0/16 range. Output includes distinct destination-port count, flow-record count and summed packet count. The rule is enabled in the December 2026 export, but end-to-end triggered-alert evidence has not yet been added.
+The filter accepts TCP flag values 2 (SYN) or 194 (SYN with ECE and CWR), and limits both addresses to the lab's 192.168.0.0/16 range. Output includes distinct destination-port count, flow-record count and summed packet count. The rule is enabled in the December 2026 export, and its scheduled alert and aggregate output are verified in the samples below.
 
 The older Suricata high-rate SYN signature is complementary, not equivalent: it counts SYN activity per source over a short interval, whereas this rule counts distinct destination ports per source/destination pair in fixed one-minute buckets. Scans crossing a bucket boundary, spreading across targets, or using other TCP flag combinations can be missed; authorized inventory or vulnerability scans can produce legitimate matches. NetFlow exporter visibility and timing also affect coverage.
 
@@ -190,9 +190,33 @@ The [sanitized NDJSON export](../configs/sanitized/elastic-custom-detections.ndj
 
 The additional lookback helps cover ingestion or scheduling delays but overlapping windows can lead to repeated aggregate matches; duplicate-alert behavior should be tested. Neither rule has exported actions or exception lists configured. The artifact retains rule identifiers, queries and settings, but removes instance-specific saved-object IDs, user/timestamp metadata, the Kibana URL and the original six-rule export summary. It is a curated reference export; re-import has not been tested.
 
+## Scheduled Alert Validation — December 2, 2026
+
+The following selected fields are from actual Elastic Security alert documents, not synthetic example output.
+
+| Observed field | Internal NetFlow alert | External WAN alert |
+|---|---|---|
+| Alert timestamp (UTC) | 05:53:44.051 | 22:00:03.651 |
+| Source | `192.168.70.10` (Kali validation host) | Public address (redacted) |
+| Destination | `192.168.40.10` (ELK host) | Not grouped |
+| Time bucket (UTC) | 05:50:00 | Not grouped |
+| Distinct destination ports reported | 100 | 10 |
+| Flow records | 191 | N/A |
+| Summed packet count | 191 | N/A |
+| Blocked firewall event count | N/A | 10 |
+| Severity / risk score | Medium / 47 | Medium / 47 |
+| Execution type | Scheduled | Scheduled |
+
+- [Internal NetFlow alert sample](../configs/sanitized/internal-syn-scan-alert.json)
+- [External WAN alert sample](../configs/sanitized/external-syn-scan-alert.json)
+
+The internal result is consistent with reconnaissance from the dedicated validation segment toward the security-services host. The external result met the ten-port threshold and preserved the source context after the earlier field rename. The external sample is not independently attributed to the earlier cellular test or to a malicious actor. The counts are aggregate outputs; they do not imply successful connections or compromise. ES|QL distinct counts may be approximate.
+
+The samples preserve selected original alert fields, including scheduled execution timestamps, aggregate values, configured rule identifiers and ATT&CK mappings. The external public address is replaced with RFC 5737 documentation address `192.0.2.10`. Redundant search-response metadata, alert instance identifiers, internal URLs, user metadata and repeated query definitions are omitted. The two examples establish successful alert generation, not comprehensive detection accuracy.
+
 ## Elastic Security Rule Validation
 
-The documented rule set includes Nmap ACK-scan, internal TCP SYN reconnaissance, SSH password-guessing, blocked WAN reconnaissance, and Endpoint Security detections, plus the newly configured internal NetFlow scan rule. The older screenshot below predates the WAN rule; ongoing rule review is needed to verify continued coverage.
+The documented rule set includes Nmap ACK-scan, internal TCP SYN reconnaissance, SSH password-guessing, blocked WAN reconnaissance, and Endpoint Security detections, plus the validated internal NetFlow scan rule. The older screenshot below predates the WAN rule; ongoing rule review is needed to verify continued coverage.
 
 ![Updated Elastic Security rules](images/kibana/Kibana_Security_Rules_Updated.png)
 
